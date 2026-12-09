@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.2] - 2026-12-09
+
+- fix: the status hook keeps one total budget under its 5 s timeout
+- Merge pull request #43 from PapiScholz/docs-awesome-opencode-closed [skip release]
+- docs: record awesome-opencode#799 closed in their backlog audit
+- Merge pull request #41 from PapiScholz/contributing-stacked-prs [skip release]
+- docs: stacked PRs merge main into the next branch after each release
+
 ## [0.19.1] - 2026-11-27
 
 - Merge pull request #40 from PapiScholz/selftests-clean-tmp
