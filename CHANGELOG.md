@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.20.0] - 2026-12-09
+
+- Fix audit findings: rename marketplace to sdlc-assist, scope claims, release bump rules [minor]
+
 ## [0.19.2] - 2026-12-09
 
 - fix: the status hook keeps one total budget under its 5 s timeout
