@@ -5,18 +5,25 @@ const fs = require('fs'); const path = require('path'); const { execFileSync } =
 const LIB = path.join(__dirname, '..', 'skills', 'sdlc', 'bin', 'lib');
 // Malformed stdin yields null and the hook stays silent; only a valid payload without `cwd` falls back to process.cwd().
 function input() { try { const j = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); return j && typeof j === 'object' ? j : null; } catch { return null; } }
+// One total budget for the whole run, counted from the process start (node's own start included), so the
+// hook always finishes before Claude Code's 5 s timeout. Two separate budgets (2 s for repo() + 3 s for the
+// signals) added up to the timeout itself, and under load (a dev server and Playwright running) the hook
+// was cancelled at 5.2 s and 6.4 s (2026-12, Quedamos).
+const TOTAL_MS = 4200;
+function left() { return TOTAL_MS - Math.round(process.uptime() * 1000); }
 // One git spawn for the repo root and the two dirs that key the git cache (issue #31). --git-common-dir may be relative.
 function repo(cwd) {
   try {
-    const [top, gitDir, common] = execFileSync('git', ['rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, timeout: 2000 }).split(/\r?\n/).map(s => s.trim());
+    const [top, gitDir, common] = execFileSync('git', ['rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, timeout: Math.min(1500, Math.max(200, left() - 1500)) }).split(/\r?\n/).map(s => s.trim());
     return top && gitDir && common ? { root: top, gitCache: { gitDir, commonDir: path.resolve(cwd, common) } } : null;
   } catch { return null; }
 }
-// Budget for every git query after repo(): below Claude Code's 5 s hook timeout with room for node's start.
-const DEADLINE_MS = 3000;
 function status(cwd, prompt) {
   const rp = repo(cwd);
   if (!rp) return null;
+  // What is left of the budget for every git query after repo(); too little left means no line, not a late one.
+  const DEADLINE_MS = left() - 300;
+  if (DEADLINE_MS < 500) return null;
   const root = rp.root;
   const { collectSignals } = require(path.join(LIB, 'signals'));
   const { infer } = require(path.join(LIB, 'infer'));
