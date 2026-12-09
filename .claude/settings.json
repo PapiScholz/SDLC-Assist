@@ -2,7 +2,7 @@
   "enabledPlugins": {
     "playwright@claude-plugins-official": false,
     "chrome-devtools-mcp@claude-plugins-official": false,
-    "search-visibility-kit@papischolz": false,
+    "search-visibility-kit@sdlc-assist": false,
     "mercadopago@claude-plugins-official": false,
     "usability-walkthrough@usability-walkthrough": false,
     "pyright-lsp@claude-plugins-official": false,

@@ -34,7 +34,7 @@ If one exists, read it and drive it: state what triggers it (a push to `main`, a
 
 ## 2. Classify
 
-Commits since `lastSemverTag` (read-only `git log <tag>..HEAD --format=%s`; with no tag at all, every commit, and the first version is `0.1.0` unless the version file already pins a higher one). Map subjects: `BREAKING` or `!` → major; `feat` → minor; `fix`, `docs`, `ci`, `chore`, `refactor`, `test` → patch. Mixed classes → propose the safer lower bump, state the higher option it could be, and ask the user before acting. Honour a higher version already pinned in the version file. State the reasoning before acting:
+Commits since `lastSemverTag` (read-only `git log <tag>..HEAD --format=%s`; with no tag at all, every commit, and the first version is `0.1.0` unless the version file already pins a higher one). Map subjects: `BREAKING` or `!` → major; `feat` → minor; `fix` → patch; `docs`, `ci`, `chore`, `refactor`, `test`, `style` change no product behaviour and carry no bump of their own. Mixed classes → the highest bump wins (feat plus fix is minor, never patch). If every commit is of the no-bump kind, propose no release, say so, and go no further unless the user asks for one (then patch). Honour a higher version already pinned in the version file. State the reasoning before acting:
 
 ```
 last tag: <vX.Y.Z or none>   commits: <n>   classes: <feat n, fix n, ...>   proposed: <vA.B.C> (<major|minor|patch>)

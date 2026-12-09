@@ -34,7 +34,7 @@ Exit: `Reproduction: <command or step>` and its observed output. If no reproduct
 
 Goal: the smallest unit that still fails: file, function, input.
 
-How: start from `Where` on the card. Narrow with logs around the suspected path, bisection over inputs (halve the input until the fault disappears), or bisection over commits when the fault is a regression (`git bisect` only on the working tree state the user chose; never `checkout` or `reset` without the user's words in the current turn; `git log -S<term>` is read-only). Check `signals.git.commits`: if the last change to the failing path is recent, that commit is the first suspect.
+How: start from `Where` on the card. Narrow with logs around the suspected path, bisection over inputs (halve the input until the fault disappears), or bisection over commits when the fault is a regression (`git bisect` moves HEAD, so run it only with the user's explicit words in the current turn, on the working tree they named; never `checkout` or `reset` without those words either; `git log -S<term>` is read-only). Check `signals.git.commits`: if the last change to the failing path is recent, that commit is the first suspect.
 
 Exit: `Location: <file>:<line range>` or `Location: not localisable with current evidence — <what is missing>`.
 

@@ -301,7 +301,7 @@ What each path gives, and what it overwrites:
 | Path | Command | Skill by intent | Explicit command | Notes |
 |---|---|---|---|---|
 | skills.sh | `cd ~ && npx skills add PapiScholz/SDLC-Assist` | Claude Code, OpenCode, Codex, Cursor | none | Installs the six skills (router + five vendored) with all files; `--skill sdlc` installs only the router (flag verified). Overwrites same-named skills in `~/.agents/skills` |
-| Claude Code plugin | `claude plugin marketplace add PapiScholz/SDLC-Assist` + `claude plugin install sdlc-assist@papischolz` | Claude Code | `/sdlc-assist:phase` | Also registers the five vendored skills; duplicates with user-scope copies are reported by `which.js --verbose` |
+| Claude Code plugin | `claude plugin marketplace add PapiScholz/SDLC-Assist` + `claude plugin install sdlc-assist@sdlc-assist` | Claude Code | `/sdlc-assist:phase` | Also registers the five vendored skills; duplicates with user-scope copies are reported by `which.js --verbose` |
 | Manual | `cp -r skills/* ~/.claude/skills/` | Claude Code, OpenCode | `/sdlc` (user-scope) | Copies the router and the five vendored skills |
 | OpenCode command | `cp .opencode/command/sdlc-phase.md ~/.config/opencode/command/` | (any of the above) | `/sdlc-phase` | Manual step on every path; documented in README |
 

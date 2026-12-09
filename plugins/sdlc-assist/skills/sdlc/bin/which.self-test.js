@@ -138,7 +138,7 @@ const devSheets = path.join(tmp, 'dev-sheets');
 put(path.join(devSheets, 'development.md'),
   '---\nrecommends: [superpowers:test-driven-development, incremental-implementation, test-driven-development]\nalternatives: []\n---\n# Development\n');
 function tddHome(dir, withSuperpowers) {
-  const sdlcRoot = path.join(dir, '.claude', 'plugins', 'cache', 'papischolz', 'sdlc-assist', '0.18.0', 'skills');
+  const sdlcRoot = path.join(dir, '.claude', 'plugins', 'cache', 'sdlc-assist', 'sdlc-assist', '0.18.0', 'skills');
   put(path.join(sdlcRoot, 'test-driven-development', 'SKILL.md'), '# bundled\n');
   put(path.join(sdlcRoot, 'incremental-implementation', 'SKILL.md'), '# inc\n');
   if (withSuperpowers) put(path.join(dir, '.claude', 'plugins', 'cache', 'official', 'superpowers', '7.0.2', 'skills', 'test-driven-development', 'SKILL.md'), '# sp\n');

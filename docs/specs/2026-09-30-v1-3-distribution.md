@@ -27,7 +27,7 @@ and a README that never says who the skill is for. Four deliverables:
 ## Decisions
 
 - The plugin id changes; the skill folder `skills/sdlc/` and its paths do
-  not. Slash `/sdlc-assist:phase`, install `sdlc-assist@papischolz`. The
+  not. Slash `/sdlc-assist:phase`, install `sdlc-assist@sdlc-assist`. The
   manifest gate asserts that `plugin.json` and `marketplace.json` agree on the
   id, so the name lives in one place plus one test fixture.
 - No pull request to lists that vendor the plugin folder into their own repo

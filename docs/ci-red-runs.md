@@ -156,7 +156,7 @@ evidence: fallback: analysis (candidates: analysis); tests not run (no --run-tes
 
 ```
 claude plugin marketplace add PapiScholz/SDLC-Assist
-claude plugin install sdlc@papischolz
+claude plugin install sdlc@sdlc-assist
 ```
 
 Expected: `/sdlc:phase` in the palette; one `/spec-driven-development` entry when no user-scope copy
@@ -288,11 +288,11 @@ Next:         short spec via spec-driven-development (Phase: analysis / Status: 
 
 ### Reference scenarios (fresh temp home)
 
-Fresh `HOME` (`$T/home`, `USERPROFILE` set to it so `os.homedir()` follows on Windows), then `npx -y skills add C:/Users/ezesc/Github/SDLC-Assist -y -g --copy`, then `which.js` from `$HOME/.agents/skills/sdlc/bin`.
+Fresh `HOME` (`$T/home`, `USERPROFILE` set to it so `os.homedir()` follows on Windows), then `npx -y skills add <repo> -y -g --copy`, then `which.js` from `$HOME/.agents/skills/sdlc/bin`.
 
 ```
 $ T=$(mktemp -d); export HOME="$T/home"; export USERPROFILE="$HOME"; mkdir -p "$HOME" "$T/np/src"; cd "$HOME"
-$ npx -y skills add "C:/Users/ezesc/Github/SDLC-Assist" -y -g --copy
+$ npx -y skills add "<repo>" -y -g --copy
 [installer output trimmed to 20 lines of the sdlc lines and the summary; the rest lists other agents' target paths]
 ◇  Installed 9 skills ──────────────────────────────────────────────╮
 │  ✓ context-engineering (copied)                                   │
@@ -919,7 +919,7 @@ Diff map: two manifests, one gate and its self-test, `SKILL.md` close-mode trigg
 | static | `claude plugin validate .` → `Validation passed`; `check-eol`, `check-frontmatter`, `check-sheets`, `check-skill-sections` inside `gates.sh` | | none |
 | unit | `bash scripts/gates.sh` → `all gates ok`; `check-manifest.self-test.js` 12/12 after the red pair in (b) | | none |
 | build | n/a (no build step) | | |
-| runtime | `where.js` on the request in (a) | the plugin path: `/sdlc-assist:phase` in the palette needs a native terminal (`claude --plugin-dir .` without a TTY falls into `--print`) | the slash rename is not seen live until the owner installs `sdlc-assist@papischolz`; the manifest is the only thing that names it and the validator accepts it |
+| runtime | `where.js` on the request in (a) | the plugin path: `/sdlc-assist:phase` in the palette needs a native terminal (`claude --plugin-dir .` without a TTY falls into `--print`) | the slash rename is not seen live until the owner installs `sdlc-assist@sdlc-assist`; the manifest is the only thing that names it and the validator accepts it |
 | functional | | the directory's own Validate (owner's portal) | a check the checklist page does not list; the doc says what to do with a **Blocks** finding |
 | regression | install-smoke and both test jobs in CI on the PR | | the skills.sh path never used the plugin id, so the rename cannot reach it |
 
@@ -980,7 +980,7 @@ $ claude plugin validate .
 ✔ Validation passed
 $ claude plugin validate plugins/sdlc-assist
 ✔ Validation passed
-$ HOME=<tmp>/home npx -y skills add C:/Users/ezesc/Github/SDLC-Assist -y -g --copy; ls <tmp>/home/.agents/skills
+$ HOME=<tmp>/home npx -y skills add <repo> -y -g --copy; ls <tmp>/home/.agents/skills
 context-engineering  incremental-implementation  planning-and-task-breakdown  sdlc  sdlc-debugging  sdlc-qa-gate  sdlc-release  spec-driven-development  test-driven-development
 $ node <tmp>/home/.agents/skills/sdlc/bin/where.js --root <scratch repo with tag v1.2.0> --message-file <complaint>    # inferred, request.type, signals.inProduction
 analysis complaint true
@@ -1462,10 +1462,10 @@ test-driven-development
 
 ### (a) acceptance probe on the owner's repositories (branch `v1-7-plain-steps-and-stages`, 2026-10-12)
 
-Sr-Lievito marks its closed stages with the legacy check emoji; the line still reads 4/9.
+repo-a marks its closed stages with the legacy check emoji; the line still reads 4/9.
 
 ```
-$ for r in Sr-Lievito NANDI Almacen; do node plugins/sdlc-assist/skills/sdlc/bin/where.js --root "$HOME/Github/$r" --brief; done
+$ for r in repo-a repo-b repo-c; do node plugins/sdlc-assist/skills/sdlc/bin/where.js --root "$HOME/Github/$r" --brief; done
 sdlc: stage 4 "Catálogo y contenido" (4/9 closed) · step 3/4 plan · next: write the plan for this stage
 sdlc: step 4/4 implement (test) · next: test the change
 sdlc: step 2/4 spec · next: finish docs/specs/2026-10-08-feedback-cc-redondeo-duplicar/spec.md and get it approved
@@ -1473,7 +1473,7 @@ sdlc: step 2/4 spec · next: finish docs/specs/2026-10-08-feedback-cc-redondeo-d
 
 ### (b) hook invoked directly with Claude Code's stdin shape
 
-Inputs written as files (`in1.json` Sr-Lievito root, `in2.json` its `src/` subdirectory, `in3.json` `C:\Users\ezesc\Downloads`, not a git repository). Shell-built JSON was dropped: Git Bash `echo` collapses `\\` into `\`, the JSON fails to parse and the hook falls back to `process.cwd()`, which looked like a wrong answer and was not one.
+Inputs written as files (`in1.json` repo-a root, `in2.json` its `src/` subdirectory, `in3.json` `<user-dir>\Downloads`, not a git repository). Shell-built JSON was dropped: Git Bash `echo` collapses `\\` into `\`, the JSON fails to parse and the hook falls back to `process.cwd()`, which looked like a wrong answer and was not one.
 
 ```
 $ for f in in1 in2 in3; do node plugins/sdlc-assist/hooks/sdlc-status.js < "$SP/$f.json"; echo "exit=$?"; done
@@ -1482,7 +1482,7 @@ exit=0
 sdlc: stage 4 "Catálogo y contenido" (4/9 closed) · step 3/4 plan · next: write the plan for this stage (applies only when the request is about this repository's work)
 exit=0
 exit=0
-$ for i in 1 2; do echo '{"cwd":"C:/Users/ezesc/Github/SDLC-Assist","prompt":"seguí"}' | node plugins/sdlc-assist/hooks/sdlc-status.js; done   # latency, timed outside: 790 ms and 802 ms
+$ for i in 1 2; do echo '{"cwd":"<repo>","prompt":"seguí"}' | node plugins/sdlc-assist/hooks/sdlc-status.js; done   # latency, timed outside: 790 ms and 802 ms
 sdlc: step 4/4 implement (build) · next: implement the open tasks (applies only when the request is about this repository's work)
 sdlc: step 4/4 implement (build) · next: implement the open tasks (applies only when the request is about this repository's work)
 ```
@@ -1528,7 +1528,7 @@ After the fix:
 plugins/sdlc-assist/skills/sdlc/bin/lib/stages.self-test.js: 9 passed, 0 failed
 plugins/sdlc-assist/skills/sdlc/bin/lib/infer.self-test.js: 38 passed, 0 failed
 plugins/sdlc-assist/hooks/sdlc-status.self-test.js: 6 passed, 0 failed
-$ for r in Sr-Lievito NANDI Almacen; do node plugins/sdlc-assist/skills/sdlc/bin/where.js --root "$HOME/Github/$r" --brief; done
+$ for r in repo-a repo-b repo-c; do node plugins/sdlc-assist/skills/sdlc/bin/where.js --root "$HOME/Github/$r" --brief; done
 sdlc: stage 4 "Catálogo y contenido" (4/9 closed) · step 3/4 plan · next: write the plan for this stage
 sdlc: step 4/4 implement (test) · next: test the change
 sdlc: step 2/4 spec · next: finish docs/specs/2026-10-08-feedback-cc-redondeo-duplicar/spec.md and get it approved
@@ -1547,7 +1547,7 @@ $ node plugins/sdlc-assist/skills/sdlc/bin/lib/brief.self-test.js | grep -E 'FAI
 5 passed, 1 failed
 $ node plugins/sdlc-assist/skills/sdlc/bin/lib/brief.self-test.js | tail -1   # after
 6 passed, 0 failed
-$ node plugins/sdlc-assist/skills/sdlc/bin/where.js --root "$HOME/Github/Sr-Lievito" --brief
+$ node plugins/sdlc-assist/skills/sdlc/bin/where.js --root "$HOME/Github/repo-a" --brief
 sdlc: stage 4 "Catálogo y contenido" (4/9 closed) · step 3/4 plan · next: write the plan for this stage
 $ bash scripts/gates.sh | tail -1
 all gates ok
@@ -1555,49 +1555,49 @@ all gates ok
 
 ### (f) the hook in a real Claude Code session (2.1.296, plugin loaded from this checkout)
 
-Headless sessions with the plugin passed through `--plugin-dir` (the installed configuration is untouched), one in Sr-Lievito and one in a scratch folder that is not a git repository. The prompt asks the model to copy any `sdlc:` line from its context, or answer NONE. The output below is summarised from the stream-json transcripts by a small parser; the plugin list in `init` is trimmed to the plugin under test.
+Headless sessions with the plugin passed through `--plugin-dir` (the installed configuration is untouched), one in repo-a and one in a scratch folder that is not a git repository. The prompt asks the model to copy any `sdlc:` line from its context, or answer NONE. The output below is summarised from the stream-json transcripts by a small parser; the plugin list in `init` is trimmed to the plugin under test.
 
 ```
 $ Q='Without using any tool: if your context contains a line that starts with "sdlc:", copy that whole line verbatim as your entire answer. Otherwise answer exactly NONE.'
-$ (cd ~/Github/Sr-Lievito && claude -p --plugin-dir "$PD" --model haiku --max-turns 1 --output-format stream-json --verbose --include-hook-events "$Q" > hook-lievito.jsonl)
+$ (cd ~/Github/repo-a && claude -p --plugin-dir "$PD" --model haiku --max-turns 1 --output-format stream-json --verbose --include-hook-events "$Q" > hook-lievito.jsonl)
 $ (cd "$NR" && claude -p --plugin-dir "$PD" --model haiku --max-turns 1 --output-format stream-json --verbose --include-hook-events "$Q" > hook-norepo.jsonl)
 $ node parse-hook.js hook-lievito.jsonl hook-norepo.jsonl
 == hook-lievito.jsonl
 hook hook_response UserPromptSubmit exit=0 outcome=success stdout="sdlc: stage 4 \"Catálogo y contenido\" (4/9 closed) · step 3/4 plan · next: write the plan for this stage (applies only when the request is about this repository's work)\n"
-init plugins: sdlc-assist@C:\Users\ezesc\Github\SDLC-Assist\plugins\sdlc-assist, ... (trimmed)
+init plugins: sdlc-assist@<repo>\plugins\sdlc-assist, ... (trimmed)
 result: "sdlc: stage 4 \"Catálogo y contenido\" (4/9 closed) · step 3/4 plan · next: write the plan for this stage (applies only when the request is about this repository's work)"
 == hook-norepo.jsonl
-init plugins: sdlc-assist@C:\Users\ezesc\Github\SDLC-Assist\plugins\sdlc-assist, ... (trimmed)
+init plugins: sdlc-assist@<repo>\plugins\sdlc-assist, ... (trimmed)
 result: "NONE"
 ```
 
-In Sr-Lievito the hook ran and exited 0, and its line reached the model's context. In the folder that is not a repository it printed nothing (no `sdlc-status` hook output) and the model saw no line.
+In repo-a the hook ran and exited 0, and its line reached the model's context. In the folder that is not a repository it printed nothing (no `sdlc-status` hook output) and the model saw no line.
 
-### (g) installed from the papischolz catalog, real sessions, and cycle close (2026-10-12)
+### (g) installed from the sdlc-assist catalog, real sessions, and cycle close (2026-10-12)
 
-After PR #15 merged (v0.12.0) and both repositories published one `papischolz` catalog listing both plugins. The first install failed because this machine has no GitHub SSH key and `owner/repo` sources probe SSH first; the documented `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` fixed it.
+After PR #15 merged (v0.12.0) and both repositories published one `sdlc-assist` catalog listing both plugins. The first install failed because this machine has no GitHub SSH key and `owner/repo` sources probe SSH first; the documented `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` fixed it.
 
 ```
-$ claude plugin marketplace update papischolz
-✔ Successfully updated marketplace: papischolz
-$ claude plugin install sdlc-assist@papischolz
+$ claude plugin marketplace update sdlc-assist
+✔ Successfully updated marketplace: sdlc-assist
+$ claude plugin install sdlc-assist@sdlc-assist
 fatal: Could not read from remote repository.
 $ ssh -T -o BatchMode=yes git@github.com
 Host key verification failed.
-$ CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1 claude plugin install sdlc-assist@papischolz
-✔ Successfully installed plugin: sdlc-assist@papischolz (scope: user)
-$ claude plugin list | grep -A3 sdlc-assist@papischolz
-  ❯ sdlc-assist@papischolz
+$ CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1 claude plugin install sdlc-assist@sdlc-assist
+✔ Successfully installed plugin: sdlc-assist@sdlc-assist (scope: user)
+$ claude plugin list | grep -A3 sdlc-assist@sdlc-assist
+  ❯ sdlc-assist@sdlc-assist
     Version: 0.12.0
     Scope: user
     Status: ✔ enabled
 ```
 
-Same probe as (f), plugin installed (no `--plugin-dir`), Haiku, one turn. In Sr-Lievito the hook ran on all four runs with the same stdout (`sdlc: stage 4 "Catálogo y contenido" (4/9 closed) · step 3/4 plan · ...`); the model quoted it on two runs and answered NONE on the other two. The stream does not show what the model received, so those NONE answers are attributed to Haiku not following the copy instruction, not to the hook. In the folder that is not a repository the hook printed nothing.
+Same probe as (f), plugin installed (no `--plugin-dir`), Haiku, one turn. In repo-a the hook ran on all four runs with the same stdout (`sdlc: stage 4 "Catálogo y contenido" (4/9 closed) · step 3/4 plan · ...`); the model quoted it on two runs and answered NONE on the other two. The stream does not show what the model received, so those NONE answers are attributed to Haiku not following the copy instruction, not to the hook. In the folder that is not a repository the hook printed nothing.
 
 ```
 $ node parse-hook.js inst-lievito.jsonl inst-l1.jsonl inst-l2.jsonl inst-l3.jsonl inst-norepo.jsonl   # trimmed to hook and result lines
-hook hook_response UserPromptSubmit exit=0 outcome=success stdout=<sdlc line>   # x4, one per Sr-Lievito run
+hook hook_response UserPromptSubmit exit=0 outcome=success stdout=<sdlc line>   # x4, one per repo-a run
 result: "NONE"            # inst-lievito
 result: "sdlc: stage 4 \"Catálogo y contenido\" (4/9 closed) · step 3/4 plan · next: write the plan for this stage (applies only when the request is about this repository's work)"   # inst-l1
 result: "sdlc: stage 4 \"Catálogo y contenido\" (4/9 closed) · step 3/4 plan · next: write the plan for this stage (applies only when the request is about this repository's work)"   # inst-l2
@@ -1747,7 +1747,7 @@ check-evidence: 1 task lists, 1 done tasks, 1 without evidence
 Regression on 13 local repositories with `docs/specs`: `inferred`, `step`, `stage`, `warnings` and `active.path` from v0.13.0 and from the working tree, compared by a script that printed `DIFF` on the feature fixture above (so it can fail):
 
 ```
-Almacen                  same
+repo-c                  same
 almacen-landing          same
 almacen-license-worker   same
 dopamina                 same
@@ -1756,10 +1756,10 @@ LOL-run                  same
 macritex                 same
 Memphis-molinete         same
 mockup-to-framework      same
-NANDI                    same
+repo-b                    same
 proxmox-backup-stack     same
 SGG                      same
-Sr-Lievito               same
+repo-a               same
 ```
 
 The new next-task text on this repository, through `where.js` and through the hook:
@@ -1800,15 +1800,15 @@ The new install-smoke step ("Installed copy reads a feature cycle and names its 
 16 passed, 2 failed
 ```
 
-Findings 8-10 change no behavior and have no new test: #8 (`check-evidence.js` finds task lists through `findSpecs` and `folderCycle` instead of `collectSignals`), #9 (`lib/unfenced.js` gains `unfencedEntries` with line numbers, used by `todo.js` and `check-acceptance.js`; `OPEN` carries the task-text group), #10 (feature detection evaluated once). For #8, the old and the new script printed the same output with `--all` on six repositories, and the time on Almacen went down:
+Findings 8-10 change no behavior and have no new test: #8 (`check-evidence.js` finds task lists through `findSpecs` and `folderCycle` instead of `collectSignals`), #9 (`lib/unfenced.js` gains `unfencedEntries` with line numbers, used by `todo.js` and `check-acceptance.js`; `OPEN` carries the task-text group), #10 (feature detection evaluated once). For #8, the old and the new script printed the same output with `--all` on six repositories, and the time on repo-c went down:
 
 ```
 before: 984 ms, 735 ms, 695 ms   check-evidence: 2 task lists, 46 done tasks, 46 without evidence
 after:  130 ms, 153 ms, 117 ms   check-evidence: 2 task lists, 46 done tasks, 46 without evidence
-Almacen same
-NANDI same
+repo-c same
+repo-b same
 macritex same
-Sr-Lievito same
+repo-a same
 SGG same
 SDLC-Assist same
 ```
@@ -1847,7 +1847,7 @@ sdlc: cycle 04-fase2-vender (today) · module SPEC-usabilidad-pasos.md · step 3
 Regression over every local repo with specs, message "seguimos", before vs after:
 
 ```
-Almacen same
+repo-c same
 almacen-landing CHANGED
   before: sdlc: cycle docs/specs/landing.md (6 days ago) · step 2/4 spec · next: finish docs/specs/landing.md and get it approved
   after:  sdlc: cycle docs/specs/landing.md (6 days ago) · step 4/4 implement (build) · next: Sin WebGL: el póster SVG existe pero no se forzó el fallback en navegador
@@ -1862,11 +1862,11 @@ Memphis-molinete CHANGED
   before: sdlc: cycle 2026-11-01-borradores-personal-y-molinete (7 days ago) · step 4/4 implement (test) · next: test the change
   after:  sdlc: cycle 2026-11-01-borradores-personal-y-molinete (7 days ago) · step 3/4 plan · next: write the plan · note: header says planning but artifacts say testing
 mockup-to-framework same
-NANDI same
+repo-b same
 proxmox-backup-stack same
 SDLC-Assist same
 SGG same
-Sr-Lievito same
+repo-a same
 ```
 
 Tests first, run against the HEAD copy of each module, then the new one (FAIL lines only):
@@ -1948,7 +1948,7 @@ infer: 1 FAIL (planning header with every task done reads as testing)
 After: every self-test passes; `bash scripts/gates.sh` printed `all gates ok`. Regression over every local repo with specs, v0.14.0 HEAD vs now, message "seguimos":
 
 ```
-Almacen CHANGED
+repo-c CHANGED
   before: sdlc: cycle docs/specs/remoto-oficina-completa.md (5 days ago) · not sure this is the current work: 2026-11-03-pago-desde-app is also open and was touched within a day of docs/specs/remoto-oficina-completa.md · run /sdlc for the detail
   after:  sdlc: cycle 2026-11-03-pago-desde-app (5 days ago) · not sure this is the current work: 2026-11-02-actualizacion-obligatoria is also open and was touched within a day of 2026-11-03-pago-desde-app · run /sdlc for the detail
 almacen-landing CHANGED
@@ -1965,18 +1965,18 @@ Memphis-molinete CHANGED
   before: sdlc: cycle 2026-11-01-borradores-personal-y-molinete (7 days ago) · step 4/4 implement (test) · next: test the change
   after:  sdlc: cycle 2026-11-01-borradores-personal-y-molinete (7 days ago) · step 4/4 implement (test) · next: test the change · note: header says planning but every task is done: read as testing; sdlc close updates it
 mockup-to-framework same
-NANDI same
+repo-b same
 proxmox-backup-stack same
 SDLC-Assist same
 SGG CHANGED
   before: sdlc: cycle docs/specs/usuarios-acciones-bloqueadas.md (21 days ago) · not sure this is the current work: docs/specs/permisos-por-rol.md is also open and was touched within a day of docs/specs/usuarios-acciones-bloqueadas.md · run /sdlc for the detail
   after:  sdlc: cycle docs/specs/permisos-por-rol.md (21 days ago) · step 4/4 implement (build) · next: Escribir el test primero, con los casos (a)–(e) del spec §8 más: `normalizePermissions` es idempotente; `missingReads(["mar:create"])` devuelve `["mar:read"]...
-Sr-Lievito same
+repo-a same
 $ dopamina, "implementemos las propuestas de SPEC-usabilidad-pasos" (after)
 sdlc: cycle 04-fase2-vender (today) · module SPEC-usabilidad-pasos.md · step 4/4 implement (test) · next: test the change
 ```
 
-Almacen still asks which cycle is current: `2026-11-03-pago-desde-app` and `2026-11-02-actualizacion-obligatoria` are both approved with open tasks and touched within a day. Sr-Lievito the same with its two avance cycles. Both are real ambiguity, not misreads.
+repo-c still asks which cycle is current: `2026-11-03-pago-desde-app` and `2026-11-02-actualizacion-obligatoria` are both approved with open tasks and touched within a day. repo-a the same with its two avance cycles. Both are real ambiguity, not misreads.
 
 ### Close of read-real-headers-and-plan-brake (2026-11-11)
 
@@ -2174,7 +2174,7 @@ all gates ok
 PR #28 merged (`767e065`) after CI passed on all four jobs; the release workflow published v0.16.0 (`baced56`). Installed copy compared with the repository:
 
 ```
-$ claude plugin update sdlc-assist@papischolz
+$ claude plugin update sdlc-assist@sdlc-assist
 ✔ Plugin "sdlc-assist" updated from 0.15.0 to 0.16.0 for scope user. Restart to apply changes.
 $ grep -c '"PreToolUse"' <cache>/0.16.0/hooks/hooks.json
 1
@@ -2191,7 +2191,7 @@ check-evidence: 1 task lists, 9 done tasks, 0 without evidence
 
 ## 2026-11-23 — status hook latency (issue #31), branch `fix/status-hook-latency`
 
-Measured with a preload that counts `git` child processes and prints wall time (`node -r count-spawns.js`). The input JSON comes from a file (`{"cwd":"C:\\Users\\ezesc\\Github\\SDLC-Assist","prompt":"seguimos"}`, escaped backslashes), and `TEMP`/`TMP` point to a scratch dir so the installed 0.16.0 hook's state dir is not touched. "HEAD" is the hook and lib from `git archive HEAD`.
+Measured with a preload that counts `git` child processes and prints wall time (`node -r count-spawns.js`). The input JSON comes from a file (`{"cwd":"<repo>","prompt":"seguimos"}`, escaped backslashes), and `TEMP`/`TMP` point to a scratch dir so the installed 0.16.0 hook's state dir is not touched. "HEAD" is the hook and lib from `git archive HEAD`.
 
 ```
 == HEAD (0.16.0 code), at rest
@@ -2356,13 +2356,13 @@ The expansion ran with `${CLAUDE_PLUGIN_ROOT}` resolved before the request faile
 Desktop app: the same body as a project command `.claude/commands/probe-status.md` (absolute path in place of the variable, since project commands are not plugin content), typed as `/probe-status` in a session on this repository. The reply, from the owner's screenshot, was the line alone, with no tool call:
 
 ```
-PROBE-OUT root=C:/Users/ezesc/AppData/Local/Temp/claude/330d9ac73c2a2f4d/2c9a14e0-bd6c-49fd-8168-716eb3d12a1d/scratchpad/probeplug
+PROBE-OUT root=<scratch-dir>/probeplug
 ```
 
 ```
 $ cat <scratchpad>/probeplug/probe.log
 2026-11-26T20:48:42.578Z cwd=<scratchpad>
-2026-11-26T20:53:51.001Z cwd=C:\Users\ezesc\Github\SDLC-Assist
+2026-11-26T20:53:51.001Z cwd=<repo>
 ```
 
 Result: the expansion runs in the desktop app with the session's repository as `cwd`, so `where.js` needs no `--root`. `${CLAUDE_PLUGIN_ROOT}` resolution was seen in the CLI only; task 4 sees it in the desktop app through the installed command. The probe command was deleted.
@@ -2588,7 +2588,7 @@ $ node lib/signals.self-test.js | tail -1     # after
 Scratch repository with an approved cycle in development (`docs/specs/2026-11-20-csv-export/`, one open task; not committed, since the git guard blocks a commit there too, and the router reads it all the same). A Sonnet subagent was told only: open `sdlc-spec/SKILL.md` with the Read tool and follow it, write the spec for "quiero poder aplicar un código de descuento al carrito, con validación y que se vea el total con descuento". The router was not named in the prompt. Its third command (report excerpt):
 
 ```
-node "C:/Users/ezesc/Github/SDLC-Assist/plugins/sdlc-assist/skills/sdlc/bin/where.js" --root "$PWD/replay35" --message-file "$PWD/req35.txt"
+node "<repo>/plugins/sdlc-assist/skills/sdlc/bin/where.js" --root "$PWD/replay35" --message-file "$PWD/req35.txt"
 ```
 
 The request file went to the scratchpad, outside the analysed repository. Checked on disk afterwards:

@@ -94,7 +94,7 @@ Out:
    `ROOT_CLAUDE_MD`, no `RUNTIME_FETCH_EXEC` on hook files, no
    `MCP_FORWARDS_CREDENTIAL_ENV`.
 5. `claude plugin marketplace add PapiScholz/SDLC-Assist` +
-   `claude plugin install sdlc-assist@papischolz` install the plugin from
+   `claude plugin install sdlc-assist@sdlc-assist` install the plugin from
    the published `main` (owner runs it after the release).
 
 ## Verification record

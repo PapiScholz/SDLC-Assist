@@ -5,7 +5,7 @@ Date: 2026-11-11
 
 ## Context
 
-Issue #27 (Almacén, 2026-11-10): with a cycle in progress the agent invoked `spec-driven-development` directly, never ran the router, and implemented a side request in another repository after the status line said "this request may be a new topic: ask whether to keep it apart". The line was a task (decide, then ask the developer) and the agent skipped it. The family skills can be entered without the router and nothing brings the agent back.
+Issue #27 (a private project, 2026-11-10): with a cycle in progress the agent invoked `spec-driven-development` directly, never ran the router, and implemented a side request in another repository after the status line said "this request may be a new topic: ask whether to keep it apart". The line was a task (decide, then ask the developer) and the agent skipped it. The family skills can be entered without the router and nothing brings the agent back.
 
 The owner set two constraints: blocking is out (it cuts the session and costs time, money and tokens), and so is asking the developer at every fork ("no puedo estar como un pastor guiando ovejas"). The plugin must not grow to fix this.
 

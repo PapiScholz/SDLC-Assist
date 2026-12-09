@@ -119,7 +119,11 @@ for own in sdlc-spec sdlc-plan sdlc-debugging sdlc-qa-gate sdlc-release; do
   sed -i "s/^version: .*/version: $NEW_VERSION/" "plugins/sdlc-assist/skills/$own/SKILL.md"
 done
 
-ENTRY_BODY=$(echo "$COMMITS" | sed 's/^/- /')
+# Merge commits are bookkeeping (their branch commits are listed too); the bump above still reads them.
+# A range made only of merges keeps them, so the entry is never empty.
+ENTRY_COMMITS=$(echo "$COMMITS" | grep -v '^Merge ' || true)
+[ -n "$ENTRY_COMMITS" ] || ENTRY_COMMITS="$COMMITS"
+ENTRY_BODY=$(echo "$ENTRY_COMMITS" | sed 's/^/- /')
 
 # CHANGELOG: three idempotent cases.
 #  1. the version entry already exists (manual bump upstream): leave it alone;

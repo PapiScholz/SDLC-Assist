@@ -16,16 +16,20 @@ Claude Code plugin:
 
 ```
 claude plugin marketplace add PapiScholz/SDLC-Assist
-claude plugin install sdlc-assist@papischolz
+claude plugin install sdlc-assist@sdlc-assist
 ```
 
 Then, in any repository, describe the work or say "where are we". The command form is `/sdlc-assist:phase`, and `/sdlc-assist:phase close` runs close mode.
 
 **See the cycle yourself.** `/sdlc-assist:status` prints the active cycle's folder, the spec's `Phase`/`Status`, whether `plan.md` and `tasks.md` exist, the stage, the step, the next open task and the tasks done. A script computes it from the files and git before the agent sees it, so it does not depend on the agent reporting, and the `sdlc` skill is not loaded. It shows file state, not intent: "next" is the first open task.
 
-**Runs on its own in Claude Code.** Installing the plugin from the marketplace enables a `UserPromptSubmit` hook that adds one line (stage, step, next action) to the agent's context on every prompt inside a repository with an active cycle, and prints nothing anywhere else. Installing the skills with `npx skills add` does not install the hook; then the skill is invoked by name.
+**Runs on its own in Claude Code.** Installing the plugin from the marketplace enables a `UserPromptSubmit` hook that adds one line (stage, step, next action) to the agent's context inside a repository with an active cycle, on a prompt only when the line changed since the last one in that session, and prints nothing anywhere else. Installing the skills with `npx skills add` does not install the hook; then the skill is invoked by name. The hook runs with `node` (20 or newer) on your PATH; without it the hook cannot run (the skills and commands still work).
 
 Other hosts (OpenCode, Codex, Cursor) install the same skills through the skills CLI; the commands, the phase table and the full documentation are in the repository: https://github.com/PapiScholz/SDLC-Assist
+
+## Overlap with other plugins
+
+The vendored `test-driven-development` and `incremental-implementation` (kept byte-identical to `addyosmani/agent-skills`, with their own broad triggers), `sdlc-debugging` and `sdlc-release` cover ground that Superpowers' `test-driven-development` and `systematic-debugging` and `release-engineer` also cover. The router names the Superpowers skill first when it is installed, but the agent can still load either one, and each bundled skill adds context (the router and the TDD skill are about 16 KB of text each, roughly 4,000 tokens). The plugin installs as a whole; to get only the router, use `npx skills add PapiScholz/SDLC-Assist --skill sdlc`.
 
 ## What it reads and does
 

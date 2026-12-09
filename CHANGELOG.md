@@ -91,7 +91,7 @@
 ## [0.12.0] - 2026-10-12
 
 - Merge pull request #15 from PapiScholz/v1-7-plain-steps-and-stages
-- chore(marketplace): one papischolz catalog with both plugins; real-session hook record
+- chore(marketplace): one sdlc-assist catalog with both plugins; real-session hook record
 - fix(hook): sanitise repo-authored text in the brief line
 - feat(sdlc): four plain steps, staged plans and a Claude Code hook [minor]
 - docs: ROADMAP.md deferred backlog; distribution adds karanb192 list [skip release]
@@ -177,7 +177,7 @@
 ## [0.4.0] - 2026-09-30
 
 ### Changed
-- Plugin id `sdlc` becomes `sdlc-assist`: the slash command is `/sdlc-assist:phase` and the install is `claude plugin install sdlc-assist@papischolz`. Users on the plugin path uninstall `sdlc` and install `sdlc-assist`; the skills.sh and manual paths are unchanged. The manifest gate asserts that `plugin.json` and `marketplace.json` agree on the id.
+- Plugin id `sdlc` becomes `sdlc-assist`: the slash command is `/sdlc-assist:phase` and the install is `claude plugin install sdlc-assist@sdlc-assist`. Users on the plugin path uninstall `sdlc` and install `sdlc-assist`; the skills.sh and manual paths are unchanged. The manifest gate asserts that `plugin.json` and `marketplace.json` agree on the id.
 - `plugin.json` carries `homepage`, `repository` and `keywords`.
 
 ### Added
